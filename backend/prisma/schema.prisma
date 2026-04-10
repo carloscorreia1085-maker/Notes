@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL")
+}
+
+model category {
+  category_id    Int              @id @default(autoincrement())
+  category_name  String
+  notecategories notecategories[]
+}
+
+model note {
+  note_id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  note_details   String?
+  note_date      DateTime?        @default(dbgenerated("CURRENT_DATE")) @db.Date
+  title          String?
+  extra_info     Json?            @default("{}")
+  user_id        String?          @db.Uuid
+  is_archived    Boolean          @default(false)
+  usuario        usuario?         @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_user_id")
+  notecategories notecategories[]
+}
+
+model notecategories {
+  note_id     String   @db.Uuid
+  category_id Int
+  category    category @relation(fields: [category_id], references: [category_id], onDelete: Cascade, onUpdate: NoAction)
+  note        note     @relation(fields: [note_id], references: [note_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([note_id, category_id])
+}
+
+model usuario {
+  user_id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_name     String
+  user_password String
+  note          note[]
+}
